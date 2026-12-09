@@ -1,0 +1,11 @@
+{
+  "name": "tagdog",
+  "displayName": "Tagdog: PDF Accessibility Remediation",
+  "version": "1.1.0",
+  "description": "Sniffs out PDF/UA failures and fixes them. Audits, auto-tags and repairs PDF accessibility (PDF/UA, WCAG, Section 508) on your own machine: tags untagged PDFs from their layout, makes the judgment calls a remediator would (alt text, reading order, headings, tables, headers and footers), and re-checks the file, without uploading anything or leaving tool traces in the output.",
+  "author": {
+    "name": "Srikanth"
+  },
+  "license": "MIT",
+  "keywords": ["accessibility", "pdf", "pdf-ua", "wcag", "section-508", "a11y", "alt-text", "pac-2024", "remediation", "autotag", "tagged-pdf"]
+}
