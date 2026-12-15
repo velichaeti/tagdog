@@ -30,7 +30,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CACHE = HERE / ".cache"
-VERAPDF = Path(os.environ.get("VERAPDF", CACHE / "verapdf" / "verapdf"))
+VERAPDF = Path(os.environ.get("VERAPDF", CACHE / "verapdf" / ("verapdf.bat" if os.name == "nt" else "verapdf")))
 
 
 def tg(*args, timeout=300):

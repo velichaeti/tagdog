@@ -14,6 +14,10 @@ python bench/bench.py real        # auto-tag + fix real files, judged by veraPDF
 
 Needs Java 11+ for veraPDF. Results go to `bench/out/<mode>/summary.json`.
 
+On Windows, run `setup.sh` from Git Bash. `bench.py` runs from any terminal
+and finds `verapdf.bat` itself. If veraPDF is already installed elsewhere, set
+`VERAPDF` to its launcher.
+
 | Source | What it is | Licence |
 |---|---|---|
 | [veraPDF-corpus](https://github.com/veraPDF/veraPDF-corpus) `PDF_UA-1/`, `PDF_UA-2/` | One pass and one fail file per machine-checkable rule | CC BY 4.0 |
