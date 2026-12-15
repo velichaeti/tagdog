@@ -68,6 +68,46 @@ machine-checkable conditions, so veraPDF parity gets most of the way. PAC adds
 WCAG checks (contrast, for example) and "quality checks" that go beyond the
 standards. A release checklist should include a PAC run on a sample.
 
+### What PAC flags that veraPDF doesn't (from expert remediation articles)
+
+`docs/research/pac-errors-theaccessibilityguy.md` maps 20 PAC and Acrobat
+checker messages to Tagdog's code. Its findings, checked against the code:
+
+- **PAC 2026 reports "Figure element on a single page with no bounding box"
+  as an error**, and "Possible inappropriate use of a structure element" when
+  a Figure lacks Layout `Placement`.
+  - `autotag` writes both (`autotag.py:420`), but `fix` doesn't (`new_elem`,
+    `fix.py:230`).
+  - Result: all 4 Figures in Tagdog's own passing test outputs lack `BBox`, and
+    5 of 10 in real tagged files after fixing. veraPDF passes these files, but
+    PAC 2026 would fail them.
+  - Fix: write `/A << /O /Layout /BBox [...] /Placement /Block >>` for every
+    Figure, Formula and Table that `fix` creates or finds without one.
+    `Model.image_bbox` already gives the box.
+- **PAC validates the language subtag** ("Primary Sub Tag is Unknown"), not
+  just that a language is present.
+- **Other PAC errors Tagdog misses:**
+  - Type 2 CIDFonts without `CIDToGIDMap` (auto-fix: `/Identity`).
+  - An `AS` key in optional-content configurations (auto-fix: delete it).
+  - Widgets under a non-`Form` parent.
+  - Headings nested inside headings.
+  - A TH whose Scope reaches no cells. `infer_scope` can create this at
+    `fix.py:573`.
+- **PAC 2024 "Quality" tab:**
+  - Title validity: Tagdog falls back to the file name (`fix.py:921`), which
+    PAC may flag.
+  - Links in the table of contents.
+  - Alt-text plausibility.
+- **Acrobat only:** "Table Summary – Failed". Not a PDF/UA rule, but
+  procurement reviewers run Acrobat's checker. Add an optional
+  `table_summary` plan entry.
+- **Skill guidance to correct:**
+  - Never give a picture of a table short alt text; rebuild it as a real table.
+  - For charts in technical and STEM documents, list labels and values
+    without interpreting them.
+  - Blanket `artifact_paths` hides vector charts.
+  - `checker-messages.md` wrongly calls the bounding-box message optional.
+
 ## 2. What the mandates require
 
 The laws cite **WCAG**. **PDF/UA** is the technical standard for meeting WCAG
@@ -106,6 +146,8 @@ Each phase has an exit criterion measured with `bench/`.
 ### Phase 0: Stop false passes (do first)
 
 - **Fix the PDF/UA-2 downgrade bug** (`fix.py:936`, see §1).
+- **Write the Figure `BBox` and `Placement`** in `fix` and check for them in
+  `audit`. Without them, PAC 2026 fails files that veraPDF passes.
 - **`tagdog verify`**: run veraPDF (`-f ua1`, plus the WCAG-2-2-Machine
   profile) when Java is available. Map each veraPDF rule to the matching tagdog
   finding and Matterhorn checkpoint, and merge the results into the audit
@@ -256,6 +298,16 @@ group passes at more than 80%.
   - PAC-style quality checks: empty tags, figures containing text, tables used
     for layout, suspicious alt text, very long alt text.
 - **PDF/A-2a/3a + UA together**, for archives that require both.
+- **`tagdog triage <folder>`** for large ADA Title II backlogs. It sorts each
+  PDF into *remediate*, *archive (exception may apply)* or *delete
+  candidate*, with a reason and an effort estimate.
+  - Inputs: audit errors, tagged or scanned state, fillable forms, page count,
+    and a user-supplied CSV of posting dates and archive locations.
+  - Title II's preexisting-document and archived-content exceptions depend on
+    facts the PDF doesn't hold, such as when it was posted and whether it's
+    still in use. So the tool must never claim an exemption without the user's
+    facts. Editing a document, or a request for an accessible version, removes
+    the exemption.
 
 ### Phase 5: Engineering hygiene
 
